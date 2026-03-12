@@ -15,9 +15,9 @@ services:
     image: opensearchproject/opensearch:2.12.0
     restart: unless-stopped
     environment:
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=adminpass
       - "discovery.type=single-node"
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "plugins.security.disabled=true"
     ulimits:
       memlock:
         soft: -1
@@ -27,7 +27,8 @@ services:
 
   api:
     build:
-      context: ./backend
+      context: .
+      dockerfile: app/backend/Dockerfile
     environment:
       GLEAN_DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/glean
       GLEAN_OPENSEARCH_URL: http://search:9200
@@ -41,7 +42,8 @@ services:
 
   worker:
     build:
-      context: ./backend
+      context: .
+      dockerfile: app/backend/Dockerfile
     command: python -m app.worker
     environment:
       GLEAN_DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/glean
@@ -56,7 +58,8 @@ services:
 
   web:
     build:
-      context: ./frontend
+      context: .
+      dockerfile: app/frontend/Dockerfile
     environment:
       - VITE_API_URL=http://localhost:8000
     ports:

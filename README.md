@@ -1,32 +1,38 @@
-# Glean replacement (local first)
+# Knowledge Search + Goose Bridge
 
-Self-hosted local replacement for search over Slack + GitHub + Jira.
+This repo now has two surfaces over one shared knowledge core:
 
-## Services
-- `backend` – FastAPI API + connectors + indexer
-- `worker` – APScheduler sync worker
-- `web` – React UI
-- `db` – Postgres
-- `search` – OpenSearch
+- `app/` is the standalone local search application.
+- `goose/` is a read-only MCP companion for Goose.
+- `packages/core/` contains the shared connectors, persistence, indexing, and search logic.
 
-## Quick start
+## Run the app
+
+From the repo root:
 
 ```bash
 docker compose up --build
 ```
 
 Open:
-- UI: http://localhost:5173
-- API: http://localhost:8000/health
 
-### Connectors
-Use the UI "Sources" cards and submit credentials for Slack / GitHub / Jira.
+- UI: `http://localhost:5173`
+- API: `http://localhost:8000/health`
 
-### Sync behavior
-- Configured sources can be synced manually from the UI.
-- Worker runs a default 24-hour sync interval.
+Credentials for Slack, GitHub, and Jira are configured through the app UI. The worker keeps the shared corpus fresh and both the app and Goose use the same Postgres/OpenSearch-backed index.
 
-## Caveats
-- This is a starter MVP implementation.
-- API token controls access to every `/api/*` route.
-- Source parsing uses public REST fields and may need adaptation for your org.
+## Run the Goose MCP server
+
+From the repo root:
+
+```bash
+uv sync --package knowledge-goose-mcp
+uv run --package knowledge-goose-mcp knowledge-goose-mcp
+```
+
+In Goose, register a local STDIO extension with:
+
+- command: `uv`
+- args: `run --package knowledge-goose-mcp knowledge-goose-mcp`
+
+You can label the extension `Glease`.

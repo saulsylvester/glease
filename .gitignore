@@ -4,4 +4,7 @@ node_modules/
 .env
 *.log
 db_data/
-
+.venv/
+*.egg-info/
+.pytest_cache/
+dist/

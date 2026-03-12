@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledge-goose-mcp"
+version = "0.1.0"
+description = "Goose MCP bridge for the shared knowledge index"
+requires-python = ">=3.11"
+dependencies = [
+  "knowledge-core",
+  "mcp>=1.0,<2",
+]
+
+[project.scripts]
+knowledge-goose-mcp = "knowledge_goose_mcp.server:main"
+glease-mcp = "knowledge_goose_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
