@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: glean
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  search:
+    image: opensearchproject/opensearch:2.12.0
+    restart: unless-stopped
+    environment:
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=adminpass
+      - "discovery.type=single-node"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      GLEAN_DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/glean
+      GLEAN_OPENSEARCH_URL: http://search:9200
+      GLEAN_OPENSEARCH_INDEX: indexed_documents
+      GLEAN_API_TOKEN: change-me
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - search
+
+  worker:
+    build:
+      context: ./backend
+    command: python -m app.worker
+    environment:
+      GLEAN_DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/glean
+      GLEAN_OPENSEARCH_URL: http://search:9200
+      GLEAN_OPENSEARCH_INDEX: indexed_documents
+      GLEAN_API_TOKEN: change-me
+      GLEAN_SYNC_INTERVAL_HOURS: 24
+    depends_on:
+      - db
+      - search
+      - api
+
+  web:
+    build:
+      context: ./frontend
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  db_data:
